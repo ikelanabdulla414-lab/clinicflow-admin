@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>ClinicFlow — Администратор и врач</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">CF</div>
+        <div>
+          <strong>ClinicFlow</strong>
+          <span>Клиника Доктора Хасуна</span>
+        </div>
+      </div>
+
+      <div class="role-switch">
+        <button class="role-btn active" data-role="admin">Администратор</button>
+        <button class="role-btn" data-role="doctor">Врач</button>
+      </div>
+
+      <nav class="menu">
+        <button class="menu-item active" data-view="dashboard">Обзор</button>
+        <button class="menu-item" data-view="appointments">Записи</button>
+        <button class="menu-item" data-view="calendar">Календарь</button>
+        <button class="menu-item admin-only" data-view="patients">Пациенты</button>
+        <button class="menu-item admin-only" data-view="analytics">Аналитика</button>
+        <button class="menu-item" data-view="settings">Настройки</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="profile">
+          <div class="avatar">А</div>
+          <div>
+            <strong id="profileName">Администратор</strong>
+            <span id="profileRole">Главный аккаунт</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <button class="mobile-menu" id="mobileMenu">☰</button>
+          <p class="eyebrow" id="todayLabel"></p>
+          <h1 id="pageTitle">Обзор</h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="notifyBtn" title="Уведомления">🔔<span id="notificationCount">3</span></button>
+          <button class="primary-btn admin-only" id="newAppointmentBtn">+ Новая запись</button>
+        </div>
+      </header>
+
+      <section id="dashboard" class="view active">
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span>Сегодня записей</span>
+            <strong id="statToday">0</strong>
+            <small>по текущему расписанию</small>
+          </article>
+          <article class="stat-card">
+            <span>Ожидают подтверждения</span>
+            <strong id="statPending">0</strong>
+            <small>требуют действия</small>
+          </article>
+          <article class="stat-card">
+            <span>Подтверждено</span>
+            <strong id="statConfirmed">0</strong>
+            <small>на сегодня</small>
+          </article>
+          <article class="stat-card admin-only">
+            <span>Новых пациентов</span>
+            <strong id="statNewPatients">0</strong>
+            <small>за текущую неделю</small>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Сегодня</span>
+                <h2>Ближайшие записи</h2>
+              </div>
+              <button class="text-btn" data-go="appointments">Все записи</button>
+            </div>
+            <div id="todayAppointments" class="appointment-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">Уведомления</span>
+                <h2>Требуют внимания</h2>
+              </div>
+            </div>
+            <div id="alertsList" class="alerts-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="appointments" class="view">
+        <div class="toolbar">
+          <div class="search-wrap">
+            <input id="appointmentSearch" type="search" placeholder="Поиск по имени, телефону или услуге">
+          </div>
+          <select id="statusFilter">
+            <option value="all">Все статусы</option>
+            <option value="pending">Ожидает</option>
+            <option value="confirmed">Подтверждена</option>
+            <option value="cancelled">Отменена</option>
+            <option value="completed">Завершена</option>
+          </select>
+          <select id="doctorFilter" class="admin-only">
+            <option value="all">Все врачи</option>
+            <option value="Доктор Хасун">Доктор Хасун</option>
+            <option value="Доктор Алиева">Доктор Алиева</option>
+            <option value="Доктор Каримов">Доктор Каримов</option>
+          </select>
+        </div>
+        <div class="panel">
+          <div id="appointmentsTable" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="calendar" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="panel-kicker">Неделя</span>
+              <h2>Расписание врачей</h2>
+            </div>
+          </div>
+          <div id="weekCalendar" class="week-calendar"></div>
+        </div>
+      </section>
+
+      <section id="patients" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="panel-kicker">База клиентов</span>
+              <h2>Пациенты</h2>
+            </div>
+          </div>
+          <div id="patientsList" class="patients-grid"></div>
+        </div>
+      </section>
+
+      <section id="analytics" class="view">
+        <div class="stats-grid">
+          <article class="stat-card"><span>Записей за месяц</span><strong>126</strong><small>+18% к прошлому месяцу</small></article>
+          <article class="stat-card"><span>Конверсия подтверждения</span><strong>82%</strong><small>из новых заявок</small></article>
+          <article class="stat-card"><span>Отмены</span><strong>9%</strong><small>за 30 дней</small></article>
+          <article class="stat-card"><span>Популярная услуга</span><strong class="small-value">Имплантация</strong><small>34 обращения</small></article>
+        </div>
+        <div class="panel">
+          <h2>Загрузка по услугам</h2>
+          <div class="bars">
+            <div><span>Имплантология</span><i style="--w:86%"></i><b>34</b></div>
+            <div><span>Терапия</span><i style="--w:74%"></i><b>29</b></div>
+            <div><span>Ортодонтия</span><i style="--w:62%"></i><b>24</b></div>
+            <div><span>Протезирование</span><i style="--w:49%"></i><b>19</b></div>
+            <div><span>Хирургия</span><i style="--w:38%"></i><b>15</b></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="settings" class="view">
+        <div class="settings-grid">
+          <section class="panel">
+            <h2>Уведомления</h2>
+            <label class="toggle-row"><span>Новые записи</span><input type="checkbox" checked><i></i></label>
+            <label class="toggle-row"><span>Отмены и переносы</span><input type="checkbox" checked><i></i></label>
+            <label class="toggle-row"><span>Напоминания врачу</span><input type="checkbox" checked><i></i></label>
+            <label class="toggle-row"><span>Сообщения пациентам</span><input type="checkbox" checked><i></i></label>
+          </section>
+          <section class="panel">
+            <h2>Каналы связи</h2>
+            <div class="integration"><span>WhatsApp</span><b class="status-dot ok">Подключить</b></div>
+            <div class="integration"><span>Telegram</span><b class="status-dot ok">Подключить</b></div>
+            <div class="integration"><span>Email</span><b class="status-dot ok">Подключить</b></div>
+            <div class="integration"><span>SMS</span><b class="status-dot warn">Требует провайдера</b></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="appointmentModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="panel-kicker">Новая запись</span>
+          <h2>Добавить пациента</h2>
+        </div>
+        <button class="icon-btn close-modal">✕</button>
+      </div>
+      <form id="appointmentForm" class="form-grid">
+        <label>Имя пациента<input name="patient" required></label>
+        <label>Телефон<input name="phone" required placeholder="+7 900 000-00-00"></label>
+        <label>Услуга
+          <select name="service">
+            <option>Консультация</option>
+            <option>Имплантология</option>
+            <option>Терапия</option>
+            <option>Ортодонтия</option>
+            <option>Протезирование</option>
+            <option>Хирургия</option>
+          </select>
+        </label>
+        <label>Врач
+          <select name="doctor">
+            <option>Доктор Хасун</option>
+            <option>Доктор Алиева</option>
+            <option>Доктор Каримов</option>
+          </select>
+        </label>
+        <label>Дата<input name="date" type="date" required></label>
+        <label>Время<input name="time" type="time" required></label>
+        <label class="full">Комментарий<textarea name="note" rows="3"></textarea></label>
+        <div class="form-actions full">
+          <button type="button" class="secondary-btn close-modal">Отмена</button>
+          <button type="submit" class="primary-btn">Создать запись</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="detailsModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="panel-kicker">Карточка записи</span>
+          <h2 id="detailPatient"></h2>
+        </div>
+        <button class="icon-btn close-details">✕</button>
+      </div>
+      <div id="detailsContent"></div>
+    </div>
+  </div>
+
+  <div class="notification-panel" id="notificationPanel">
+    <div class="notification-head">
+      <h3>Уведомления</h3>
+      <button id="clearNotifications">Очистить</button>
+    </div>
+    <div id="notificationItems"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
